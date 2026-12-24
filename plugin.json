@@ -1,0 +1,33 @@
+{
+  "name": "producao-videos-editorial",
+  "displayName": "Produção Vídeos Editorial",
+  "version": "1.0.0",
+  "description": "Plugin completo de produção de vídeos curtos verticais (Reels 30–36s e Stories ~45–52s com Enquete e loop fluido) no estilo Motion Graphic Editorial (@motion_graphic_editorial), incluindo regras de marca, skills modulares, auditoria FFmpeg e hook de proteção de entregas.",
+  "logo": "assets/logo.svg",
+  "category": "Creative & Media",
+  "suggestedPrompts": [
+    "Crie um vídeo editorial 9:16 para Instagram Stories com espaço para Enquete e loop fluido",
+    "Estruture um roteiro mute-first de 32s para Reels com foco em envios por DM",
+    "Audite o vídeo final (margens seguras, decodificação FFmpeg e volumedetect) e atualize RESUMO, STATUS e REGISTRO"
+  ],
+  "keywords": [
+    "video",
+    "motion-graphic",
+    "editorial",
+    "reels",
+    "stories",
+    "ffmpeg",
+    "karaoke",
+    "pt-br",
+    "conhecimento-agora"
+  ],
+  "author": {
+    "name": "Conhecimento Agora Editorial"
+  },
+  "homepage": "https://github.com/usuario-padrao-dev/producao-videos-editorial",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/usuario-padrao-dev/producao-videos-editorial.git"
+  },
+  "license": "MIT"
+}
