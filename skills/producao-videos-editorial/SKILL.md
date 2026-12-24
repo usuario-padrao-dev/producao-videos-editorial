@@ -11,9 +11,13 @@ Runbook consolidado com todas as regras validadas em produção mais os upgrades
 > - Roteiro, algoritmo, TTS via API/fallback, sound design e legendas: [references/roteiro-audio-algoritmo.md](./references/roteiro-audio-algoritmo.md)
 > - Margens seguras, auditoria FFmpeg, governança e métricas pós-publicação: [references/auditoria-metricas-governanca.md](./references/auditoria-metricas-governanca.md)
 >
-> **Scripts executáveis empacotados neste plugin:**
+> **Scripts e templates empacotados neste plugin (`v1.1.0`):**
+> - Template de briefing: [templates/BRIEFING.md](../../templates/BRIEFING.md)
 > - Inicializar projeto: [init_project.py](../../scripts/init_project.py)
+> - Narração pt-BR + `timeline.json` em loop 4/4: [generate_tts_loop.py](../../scripts/generate_tts_loop.py)
+> - Trilha 124–128 BPM circular + ducking + `loudnorm`: [build_audio_bed.py](../../scripts/build_audio_bed.py)
 > - Recorte RGBA limpo via *flood-fill*: [extract_rgba.py](../../scripts/extract_rgba.py)
+> - Guias de margem segura (Reels/Stories + capa 3:4): [render_guides.py](../../scripts/render_guides.py)
 > - Auditoria obrigatória (ffprobe + `DECODE_EXIT` + `volumedetect`): [audit_video.py](../../scripts/audit_video.py)
 
 ---

@@ -1,7 +1,7 @@
 {
   "name": "producao-videos-editorial",
   "displayName": "Produção Vídeos Editorial",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Plugin completo de produção de vídeos curtos verticais (Reels 30–36s e Stories ~45–52s com Enquete e loop fluido) no estilo Motion Graphic Editorial (@motion_graphic_editorial), incluindo regras de marca, skills modulares, auditoria FFmpeg e hook de proteção de entregas.",
   "logo": "assets/logo.svg",
   "category": "Creative & Media",

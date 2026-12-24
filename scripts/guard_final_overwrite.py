@@ -1,14 +1,27 @@
 #!/usr/bin/env python3
 """
-PreToolUse safety hook for the producao-videos-editorial plugin.
-Guards against accidentally overwriting an already-existing versioned MP4 in final/
-or deleting intermediate project folders before human approval.
+PreToolUse safety hook for the producao-videos-editorial plugin (Linux/macOS + Windows PowerShell/CMD).
+Guards against:
+  1. Deleting intermediate project folders (assets, audio, preview_frames_guides, projeto-*, final)
+     via Unix rm, PowerShell Remove-Item/ri, or CMD del/erase/rd/rmdir before explicit approval.
+  2. Overwriting an already-existing versioned MP4 in final/*-vN.mp4 with ffmpeg -y.
 Emits strict camelCase JSON on stdout per Antigravity hooks contract.
 """
 import json
 import os
 import re
 import sys
+
+PROTECTED_TARGETS = r"(projeto-[\w-]+|assets|audio(?:_v\d+)?|preview_frames_guides(?:_v\d+)?|final)"
+
+DELETE_PATTERNS = [
+    # Unix / Git Bash rm -r / rm -rf
+    re.compile(rf"\brm\s+-[^\n]*[rf][^\n]*\s+[^\n]*{PROTECTED_TARGETS}\b", re.IGNORECASE),
+    # PowerShell Remove-Item / ri / del / erase
+    re.compile(rf"\b(remove-item|ri|del|erase)\b[^\n]*{PROTECTED_TARGETS}\b", re.IGNORECASE),
+    # Windows CMD rd /s or rmdir /s
+    re.compile(rf"\b(rd|rmdir)\s+[^\n]*/s[^\n]*{PROTECTED_TARGETS}\b", re.IGNORECASE),
+]
 
 
 def emit(payload):
@@ -33,22 +46,24 @@ def main():
         emit({"decision": "allow"})
         return
 
-    # 1. Detect destructive deletion of intermediate project folders
-    if re.search(r"\brm\s+-[^\n]*r[^\n]*\s+[^\n]*(projeto-[\w-]+|assets|audio|preview_frames_guides|final)\b", cmd):
-        emit({
-            "decision": "ask",
-            "reason": (
-                "Regra editorial: não limpar arquivos intermediários nem entregas em final/ "
-                "sem aprovação explícita do usuário. Confirma a remoção?"
-            ),
-        })
-        return
+    # 1. Detect destructive deletion of intermediate project folders (Unix + Windows PowerShell/CMD)
+    for pat in DELETE_PATTERNS:
+        if pat.search(cmd):
+            emit({
+                "decision": "ask",
+                "reason": (
+                    "Regra editorial: não limpar arquivos intermediários nem entregas em final/ "
+                    "sem aprovação explícita do usuário. Confirma a remoção?"
+                ),
+            })
+            return
 
     # 2. Detect direct ffmpeg overwrite (-y) targeting an already-existing final/*-vN.mp4
-    if "ffmpeg" in cmd and "-y" in cmd:
-        matches = re.findall(r"([^\s'\"]*final[/\\][^\s'\"]+-v\d+\.mp4)", cmd)
+    if "ffmpeg" in cmd.lower() and re.search(r"(^|\s)-y(\s|$)", cmd):
+        matches = re.findall(r"([^\s'\"]*final[/\\][^\s'\"]+-v\d+\.mp4)", cmd, re.IGNORECASE)
         for rel_or_abs in matches:
-            candidate = rel_or_abs if os.path.isabs(rel_or_abs) else os.path.join(cwd, rel_or_abs)
+            norm = rel_or_abs.replace("\\", os.sep)
+            candidate = norm if os.path.isabs(norm) else os.path.join(cwd, norm)
             if os.path.exists(candidate):
                 emit({
                     "decision": "ask",

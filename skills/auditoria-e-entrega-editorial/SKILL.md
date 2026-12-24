@@ -17,6 +17,12 @@ Inspecione visualmente cada quadro-chave com sobreposição de UI antes de rende
   - Zero sobreposição de cartões sobre setas vetoriais; ondas sonoras e traços radiais fora das silhuetas.
   - Quando houver loop visual, conferir se o quadro final de ponte coincide com o frame `0:00.0`.
 
+Você pode gerar os quadros com guias (e o recorte 3:4 de capa `1080×1440` no Reels) diretamente com o script empacotado:
+
+```bash
+python3 ../../scripts/render_guides.py final/video-v1.mp4 --out-dir preview_frames_guides --format stories --timestamps "1.0,15.0,42.0" --poll-last
+```
+
 ## 2. Portões Técnicos Automatizados (`audit_video.py`)
 Execute o auditor empacotado neste plugin sobre o arquivo final versionado (`final/<tema>-<formato>-vN.mp4`):
 
