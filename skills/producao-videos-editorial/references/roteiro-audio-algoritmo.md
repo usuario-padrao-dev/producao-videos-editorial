@@ -34,30 +34,33 @@
 | Motor | Papel | Prós | Cuidados / Solução |
 | :--- | :--- | :--- | :--- |
 | **Gemini 3.8 Flash TTS (Orus)** | Flagship (prioritário) | Naturalidade e energia superiores em pt-BR | Evitar player/webview do AI Studio (login isolado, falha de download, 429). **Preferir chamada via API** + alinhamento forçado local (`faster-whisper` ou `stable-ts`) para extrair timestamps palavra-a-palavra exatos para o `timeline.json`. |
-| **`edge-tts` (`pt-BR-AntonioNeural`)** | Fallback campeão | Rápido, `+12%` a `+14%`, `WordBoundary` exato, custo 0 | Registrar envio de texto ao endpoint Microsoft em `REGISTRO.md`. Evitar deixar velocidade uniforme demais — preservar micro-pausa antes da virada. |
+| **`edge-tts` (`pt-BR-AntonioNeural` / `pt-BR-FranciscaNeural`)** | Fallback campeão (100% gratuito) | Rápido, `+12%` a `+26%` (`+2Hz` a `+3Hz`), `WordBoundary` exato, custo 0 | Registrar envio de texto ao endpoint Microsoft em `REGISTRO.md`. Evitar velocidade monótona — preservar micro-pausa antes da virada e usar `+18%` a `+26%` em Reels/Shorts ultradinâmicos. |
 | **Windows SAPI (`Microsoft Maria`)** | Guia offline apenas | 100% offline | Voz robótica; não usar em entregas finais (`SpeakProgress` em `Rate=2` exigiu escala proporcional). |
 
-## 4. Sound Design em 3 Camadas, Sons Temáticos e Loop Musical
+## 4. Sound Design em 3 Camadas, Foley Real, Loop Musical e Remux Ágil
 
 1. **Voz limpa, enérgica e com entonação de loop:**
-   - Aplicar filtro passa-alta (*high-pass*) em ~85 Hz para limpar graves sobrando; em `edge-tts` (`pt-BR-AntonioNeural`), `+12%` a `+14%` com `+2Hz` entrega energia superior para retenção.
+   - Aplicar filtro passa-alta (*high-pass*) em ~85 Hz; no `edge-tts` (`pt-BR-AntonioNeural` ou `pt-BR-FranciscaNeural`), usar `+12%` a `+14%` (editorial/Stories) ou **`+18%` a `+26%`** (Reels/Shorts de ritmo acelerado) com **`+2Hz` a `+3Hz`**.
    - Preservar micro-pausa dramática (180–250ms) exatamente antes da palavra-chave da Virada.
    - **Truque de Loop Semântico Sem Queda de Entonação:** ao sintetizar a última frase (ex.: *"...porque agora você já sabe"*), incluir no texto enviado ao TTS as primeiras palavras da Cena 1 (*"...porque agora você já sabe por que o seu gato"*) e recortar o WAV exatamente no `WordBoundary` final da palavra-ponte (`"sabe"`) com micro-fade de `35 ms`. A voz mantém entonação conectiva ascendente e emenda como uma única frase ao reiniciar no `0:00.0`.
-2. **Trilha enérgica + Ducking + Silêncio Dramático + Loop Circular 4/4:**
-   - **124–128 BPM**, pulsante e ritmada (nunca lenta, baixa demais ou corporativa/sonolenta).
-   - **Ducking automático:** envelope guiado pela voz mantendo separação limpa de **11 a 15 dB** a favor da locução.
+2. **Trilha enérgica + Ducking Real + Silêncio Dramático + Loop Circular 4/4:**
+   - **124–128 BPM**, pulsante e ritmada (nunca lenta, baixa demais ou corporativa/sonolenta) — ou trilha instrumental gratuita de domínio público (`archive.org`).
+   - **Ducking automático:** envelope guiado pela voz ou FFmpeg `sidechaincompress` + `alimiter=limit=0.84:level=false` mantendo separação limpa de **11 a 15 dB** a favor da locução (`max_volume ≤ -1.0 dB`).
    - **Silêncio de Ouro na Virada:** cortar a trilha por **300–500ms** na quebra de expectativa e retornar no *beat* no payoff.
    - **Loop Musical Amostra-Exato (*Wrap-Around* Circular):** ajustar a duração total do vídeo a um múltiplo exato do ciclo de 4 compassos (ex.: `128 BPM` → `7,50 s` por ciclo → `45,000 s` = 24 compassos), envolver caudas de notas/pads no buffer circular (`idx % N`), omitir fade-in/fade-out nas extremidades e usar um *riser* leve nos 2 últimos tempos puxando o tempo 1.
-3. **SFX Cirúrgicos + Sons Diegéticos do Tema:**
-   - Combinar SFX de UI (com variação de pitch `±4–6%`) com **sons orgânicos do próprio assunto** (ex.: ronronado a `26 Hz` em cenas calmas, chirp/miado curto de alerta no gancho, sibilo defensivo *hiss* na virada/confronto e rosnado curto sincronizado ao impacto + *camera shake*), sempre calibrados abaixo da locução.
-   - Evitar saturação mecânica (cuidado ao passar de ~20–25 SFX repetidos em 35–45s).
-4. **Normalização Final:**
+3. **Foley Acústico Real + SFX de Transição + UI Chimes:**
+   - **Regra de Ouro de Foley (líquidos e ações físicas):** nunca sintetizar água enchendo copo/recipiente com ruído branco filtrado (soa como liquidificador). Baixar **gravações acústicas reais CC0/domínio público** no **Wikimedia Commons** (`commons.wikimedia.org`) ou **Internet Archive** (`archive.org`), ouvir o trecho antes de mixar e recortar a curva sonora natural (água subindo de tom, vidro, papel, marcador riscando, gota `bloop`).
+   - **Sons diegéticos temáticos:** somar sons orgânicos do próprio assunto (ex.: ronronado a `26 Hz`, chirp/miado curto, sibilo defensivo *hiss*, rosnado de bote) calibrados abaixo da locução.
+   - **UI Chimes e transições:** *whooshes* de câmera/órbita (variação de pitch `±4–6%`), cliques de foco/obturador e **sinos/*"plims"* nas viradas e na pergunta final `SIM/NÃO`**.
+4. **Iteração Ultrarrápida Só de Áudio (`-c:v copy`):**
+   - Quando a imagem já estiver aprovada e o ajuste for apenas de voz, trilha ou SFX, **nunca re-renderizar os quadros de vídeo** — usar `scripts/remux_audio.py` (`ffmpeg -c:v copy`) para gerar a nova versão `vN` em ~2 segundos sem perda de qualidade.
+5. **Normalização Final:**
    - **Padrão auditado:** `loudnorm=I=-14:TP=-1.5:LRA=11` (2 passos, média ~`-16.5` a `-17.4 dB`, pico `≤ -1.0 dB`, zero clipping).
    - **Preset Mobile Competitivo (recomendado para teste em Reels):** `loudnorm=I=-12.5:TP=-1.2:LRA=6.5` para manter voz mais consistente e presente em alto-falantes de celular.
 
-## 5. Legenda Karaokê Ritmada e Sincronizada
+## 5. Legenda Karaokê Ritmada, WCAG e Sincronia Exata
 
-- **Sincronia rigorosa (estritamente 1 palavra ativa por vez):** derivada diretamente do `WordBoundary` do `timeline.json`, selecionando sempre **um único índice ativo** (nunca destacar duas palavras adjacentes ao mesmo tempo por margem de tolerância excessiva).
-- **Layout limpo e ritmado:** inferior centralizada, **sem caixa preta** (usar halo sutil na cor de fundo `#F5F1E6`), blocos curtos e ágeis de **2–3 palavras** (máx. 4 palavras / 2 linhas) quebrando em pausas naturais e palavras de impacto.
+- **Sincronia rigorosa (estritamente 1 palavra ativa por vez):** derivada diretamente do `WordBoundary` do `timeline.json`, selecionando sempre **um único índice ativo** e travando o fim de cada clipe/palavra rápida em **`nextWord.start - 0.008s`** (zero sobreposição).
+- **Layout limpo e contraste WCAG AA/AAA:** inferior centralizada, **sem caixa preta** (usar halo sutil `#F5F1E6` ou contorno limpo via SVG `paint-order: stroke fill`, nunca `-webkit-text-stroke` em fontes variáveis no Chromium), blocos curtos de **2–3 palavras** (máx. 4 palavras / 2 linhas) e contraste WCAG AA/AAA nos destaques (ex.: `#1D7A5A` com texto `#FFFFFF`, `#58B897` no creme ou `#D95D48` em alertas).
 - **Baseline fixa (`anchor="ls"`) + Micro-Bounce Elástico:** posicionar todas as palavras pela linha de base fixa da fonte (acentos `á, é, ç, ã` nunca pulam) e aplicar pulso elástico rápido (`~110 ms`, pré-cacheado em degraus de 2 px) no ataque de cada palavra falada para dar ritmo real acompanhando a cadência vocal.
 - **Ênfase semântica e variação cinética:** manter verde-menta (`#58B897`) como destaque padrão, usar coral de alerta (`#D95D48`) exclusivamente em palavras de poder durante cenas de tensão (`ataca`, `garra`, `briga`, `alerta`, `bote`, `fera`), alternar blocos de 2–3 palavras com **1–2 palavras grandes** nos picos de impacto e **ocultar a legenda inferior durante os 1–2 segundos em que a frase principal já estiver desenhada como tipografia cinética dentro da cena** (evita texto duplicado em Reels).
